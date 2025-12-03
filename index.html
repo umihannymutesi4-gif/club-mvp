@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ClubPlay MVP</title>
+<style>
+  body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    margin: 0;
+    background: linear-gradient(to bottom, #e0f7fa, #fff);
+  }
+  h1 {
+    text-align: center;
+    color: #00796b;
+    padding: 20px 0;
+    background: #b2dfdb;
+    margin: 0 0 20px 0;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+  }
+  .container {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 0 20px 50px 20px;
+  }
+  input, select, button {
+    padding: 10px;
+    margin: 5px 0;
+    width: 100%;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+    font-size: 14px;
+  }
+  button {
+    background-color: #00796b;
+    color: white;
+    font-weight: bold;
+    cursor: pointer;
+    transition: 0.3s;
+  }
+  button:hover {
+    background-color: #004d40;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 20px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+  }
+  th, td {
+    padding: 12px;
+    text-align: center;
+    border-bottom: 1px solid #ccc;
+  }
+  th {
+    background-color: #004d40;
+    color: white;
+  }
+  tr.available { background-color: #c8e6c9; }
+  tr.maybe { background-color: #fff9c4; }
+  tr.unavailable { background-color: #ffcdd2; }
+  tr:hover { background-color: #e0f2f1; }
+  .availability { font-weight: bold; }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <h1>⚽ ClubPlay MVP ⚽</h1>
+
+  <h2>Login / Sign Up</h2>
+  <input type="text" id="playerName" placeholder="Enter your name">
+  <button onclick="login()">Login</button>
+
+  <h2>Create Match / Training (Admin)</h2>
+  <input type="text" id="eventName" placeholder="Event Name">
+  <input type="datetime-local" id="eventDate">
+  <button onclick="createEvent()">Create Event</button>
+
+  <h2>Upcoming Events</h2>
+  <table id="eventsTable">
+    <thead>
+      <tr>
+        <th>Event</th>
+        <th>Date & Time</th>
+        <th>Your Availability</th>
+        <th>Available Players</th>
+      </tr>
+    </thead>
+    <tbody>
+    </tbody>
+  </table>
+</div>
+
+<script>
+let player = null;
+let events = [];
+
+function login() {
+  const name = document.getElementById('playerName').value.trim();
+  if (!name) { alert('Enter your name'); return; }
+  player = name;
+  alert('Logged in as ' + player);
+  renderEvents();
+}
+
+function createEvent() {
+  const name = document.getElementById('eventName').value.trim();
+  const date = document.getElementById('eventDate').value;
+  if (!name || !date) { alert('Enter event name and date'); return; }
+  events.push({ name, date, rsvps: {} });
+  renderEvents();
+}
+
+function setAvailability(index, value) {
+  events[index].rsvps[player] = value;
+  renderEvents();
+}
+
+function renderEvents() {
+  const tbody = document.querySelector('#eventsTable tbody');
+  tbody.innerHTML = '';
+  events.forEach((ev, index) => {
+    const availableCount = Object.values(ev.rsvps).filter(v => v === 'Available').length;
+    let playerStatus = ev.rsvps[player] || '';
+    let rowClass = playerStatus.toLowerCase();
+    tbody.innerHTML += `
+      <tr class="${rowClass}">
+        <td>${ev.name}</td>
+        <td>${new Date(ev.date).toLocaleString()}</td>
+        <td>
+          ${player ? `
+            <select onchange="setAvailability(${index}, this.value)">
+              <option value="">Select</option>
+              <option value="Available" ${ev.rsvps[player]==='Available'?'selected':''}>Available</option>
+              <option value="Maybe" ${ev.rsvps[player]==='Maybe'?'selected':''}>Maybe</option>
+              <option value="Unavailable" ${ev.rsvps[player]==='Unavailable'?'selected':''}>Unavailable</option>
+            </select>
+          ` : 'Login to RSVP'}
+        </td>
+        <td class="availability">${availableCount}</td>
+      </tr>
+    `;
+  });
+}
+</script>
+
+</body>
+</html>
